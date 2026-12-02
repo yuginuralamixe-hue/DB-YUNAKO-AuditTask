@@ -1223,6 +1223,9 @@ function openTrialForm(existingTrial) {
     document.getElementById('trl-nama').value = existingTrial.Nama_Trial || '';
     document.getElementById('trl-tujuan').value = existingTrial.Tujuan_Trial || '';
     document.getElementById('trl-tanggal').value = existingTrial.Tanggal_Trial || today;
+    if (document.getElementById('trl-pic')) {
+      document.getElementById('trl-pic').value = existingTrial.Creator_Nama || existingTrial.PIC_Nama || '';
+    }
     document.getElementById('trl-item').value = existingTrial.Item_Trial || '';
     document.getElementById('trl-lot').value = existingTrial.No_Lot || '';
     document.getElementById('trl-qty').value = existingTrial.Qty_Trial || 50;
@@ -1245,6 +1248,9 @@ function openTrialForm(existingTrial) {
     document.getElementById('trial-report-form').reset();
     document.getElementById('trl-id').value = '';
     document.getElementById('trl-tanggal').value = today;
+    if (document.getElementById('trl-pic')) {
+      document.getElementById('trl-pic').value = AppState.user ? AppState.user.Nama_Lengkap : '';
+    }
     document.getElementById('trl-qty').value = 50;
     document.getElementById('trl-qty-ok').value = 50;
     document.getElementById('trl-qty-ng').value = 0;
@@ -1355,6 +1361,8 @@ async function handleTrialFormSubmit(e) {
       Nama_Trial: document.getElementById('trl-nama').value,
       Tujuan_Trial: document.getElementById('trl-tujuan').value,
       Tanggal_Trial: document.getElementById('trl-tanggal').value,
+      Creator_Nama: document.getElementById('trl-pic') ? document.getElementById('trl-pic').value.trim() : '',
+      PIC_Nama: document.getElementById('trl-pic') ? document.getElementById('trl-pic').value.trim() : '',
       Item_Trial: document.getElementById('trl-item').value,
       No_Lot: document.getElementById('trl-lot').value,
       Qty_Trial: Number(document.getElementById('trl-qty').value || 0),
