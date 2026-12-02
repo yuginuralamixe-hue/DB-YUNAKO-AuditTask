@@ -389,7 +389,7 @@ async function loadDashboard() {
               '<span class="font-mono text-[11px] text-brand-muted">Due: ' + escapeHtml(t.Due_Date) + '</span>' +
             '</div>' +
             '<div class="font-semibold text-sm text-brand-text truncate">' + escapeHtml(t.Judul_Tugas) + '</div>' +
-            '<div class="text-xs text-brand-muted">PIC: ' + escapeHtml(t.Assignee_Nama || '-') + '</div>' +
+            '<div class="text-xs text-brand-muted">PIC: ' + '<span class="inline-flex flex-wrap items-center gap-1.5 align-middle ml-1">' + '<input type="text" id="preview-trl-pic" list="preview-trl-pic-list" value="' + escapeHtml(trial.Creator_Nama || trial.PIC_Nama || '') + '" placeholder="Ketik / pilih PIC..." class="px-2.5 py-1 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-800 print:border-none print:bg-transparent print:p-0" />' + '<datalist id="preview-trl-pic-list">' + (AppState.usersList || []).map(function(u){ return '<option value="' + escapeHtml(u.Nama_Lengkap) + '">'; }).join('') + '</datalist>' + '<button type="button" onclick="savePreviewTrialPic(\'' + escapeHtml(trial.Trial_ID) + '\')" class="px-2.5 py-1 text-[11px] font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800 print:hidden">Simpan PIC</button>' + '<span id="preview-pic-status" class="text-[11px] font-semibold text-emerald-600 print:hidden"></span>' + '</span>+ '</div>' +
           '</div>' +
           '<span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">' + escapeHtml(t.Status_Task) + '</span>' +
         '</div>';
@@ -2143,4 +2143,29 @@ function openLightbox(url) {
 function closeLightbox() {
   document.getElementById('lightbox-modal').classList.add('hidden');
   document.getElementById('lightbox-img').src = '';
+}
+
+async function savePreviewTrialPic(trialId) {
+  const inputEl = document.getElementById('preview-trl-pic');
+  const statusEl = document.getElementById('preview-pic-status');
+  if (!inputEl) return;
+  const picName = inputEl.value.trim();
+  const list = AppState.trialReports || [];
+  const item = list.find(function(t) { return String(t.Trial_ID) === String(trialId); });
+  if (!item) return;
+
+  item.Creator_Nama = picName;
+  item.PIC_Nama = picName;
+  if (statusEl) statusEl.textContent = 'Menyimpan...';
+
+  try {
+    const payload = Object.assign({}, item, { Creator_Nama: picName, PIC_Nama: picName });
+    await callApi('saveTrialReport', payload);
+    if (statusEl) {
+      statusEl.textContent = 'Tersimpan';
+      setTimeout(function() { if (statusEl) statusEl.textContent = ''; }, 2500);
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = 'Gagal menyimpan';
+  }
 }
