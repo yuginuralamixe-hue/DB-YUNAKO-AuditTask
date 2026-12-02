@@ -389,7 +389,7 @@ async function loadDashboard() {
               '<span class="font-mono text-[11px] text-brand-muted">Due: ' + escapeHtml(t.Due_Date) + '</span>' +
             '</div>' +
             '<div class="font-semibold text-sm text-brand-text truncate">' + escapeHtml(t.Judul_Tugas) + '</div>' +
-            '<div class="text-xs text-brand-muted">PIC: ' + '<span class="inline-flex flex-wrap items-center gap-1.5 align-middle ml-1">' + '<input type="text" id="preview-trl-pic" list="preview-trl-pic-list" value="' + escapeHtml(trial.Creator_Nama || trial.PIC_Nama || '') + '" placeholder="Ketik / pilih PIC..." class="px-2.5 py-1 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-800 print:border-none print:bg-transparent print:p-0" />' + '<datalist id="preview-trl-pic-list">' + (AppState.usersList || []).map(function(u){ return '<option value="' + escapeHtml(u.Nama_Lengkap) + '">'; }).join('') + '</datalist>' + '<button type="button" onclick="savePreviewTrialPic(\'' + escapeHtml(trial.Trial_ID) + '\')" class="px-2.5 py-1 text-[11px] font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800 print:hidden">Simpan PIC</button>' + '<span id="preview-pic-status" class="text-[11px] font-semibold text-emerald-600 print:hidden"></span>' + '</span>+ '</div>' +
+            '<div class="text-xs text-brand-muted">PIC: ' + escapeHtml(t.Assignee_Nama || '-') + '</div>' +
           '</div>' +
           '<span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">' + escapeHtml(t.Status_Task) + '</span>' +
         '</div>';
@@ -2145,27 +2145,53 @@ function closeLightbox() {
   document.getElementById('lightbox-img').src = '';
 }
 
-async function savePreviewTrialPic(trialId) {
-  const inputEl = document.getElementById('preview-trl-pic');
-  const statusEl = document.getElementById('preview-pic-status');
-  if (!inputEl) return;
-  const picName = inputEl.value.trim();
-  const list = AppState.trialReports || [];
-  const item = list.find(function(t) { return String(t.Trial_ID) === String(trialId); });
-  if (!item) return;
-
-  item.Creator_Nama = picName;
-  item.PIC_Nama = picName;
-  if (statusEl) statusEl.textContent = 'Menyimpan...';
-
-  try {
-    const payload = Object.assign({}, item, { Creator_Nama: picName, PIC_Nama: picName });
-    await callApi('saveTrialReport', payload);
-    if (statusEl) {
-      statusEl.textContent = 'Tersimpan';
-      setTimeout(function() { if (statusEl) statusEl.textContent = ''; }, 2500);
+(function() {
+  if (typeof openTrialReportView !== 'function') return;
+  const _origOpenTrialReportView = openTrialReportView;
+  openTrialReportView = async function(trialId) {
+    await _origOpenTrialReportView.apply(this, arguments);
+    const container = document.getElementById('trial-report-print-area') || document.querySelector('main');
+    if (!container || document.getElementById('preview-trl-pic')) return;
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.trim().indexOf('PIC:') === 0) {
+        const parent = node.parentElement;
+        if (!parent) break;
+        const currentPic = node.nodeValue.replace(/^PIC:\s*/, '').trim();
+        node.nodeValue = 'PIC: ';
+        const wrap = document.createElement('span');
+        wrap.className = 'inline-flex flex-wrap items-center gap-1.5 align-middle ml-1';
+        wrap.innerHTML = '<input type="text" id="preview-trl-pic" list="preview-trl-pic-list" placeholder="Ketik / pilih PIC..." class="px-2.5 py-1 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-300 rounded-lg print:border-none print:bg-transparent print:p-0" />' +
+          '<datalist id="preview-trl-pic-list"></datalist>' +
+          '<button type="button" id="btn-save-preview-pic" class="px-2.5 py-1 text-[11px] font-semibold bg-blue-900 text-white rounded-lg hover:bg-blue-800 print:hidden">Simpan PIC</button>' +
+          '<span id="preview-pic-status" class="text-[11px] font-semibold text-emerald-600 print:hidden"></span>';
+        parent.appendChild(wrap);
+        const inp = document.getElementById('preview-trl-pic');
+        inp.value = currentPic === '-' ? '' : currentPic;
+        const dl = document.getElementById('preview-trl-pic-list');
+        if (dl && typeof AppState !== 'undefined' && Array.isArray(AppState.usersList)) {
+          dl.innerHTML = AppState.usersList.map(function(u) { return '<option value="' + String(u.Nama_Lengkap || '').replace(/"/g, '&quot;') + '">'; }).join('');
+        }
+        document.getElementById('btn-save-preview-pic').onclick = async function() {
+          const picName = inp.value.trim();
+          const st = document.getElementById('preview-pic-status');
+          const list = (typeof AppState !== 'undefined' && (AppState.trialReports || AppState.trials)) || [];
+          const item = list.find(function(t) { return String(t.Trial_ID) === String(trialId); });
+          if (!item) return;
+          item.Creator_Nama = picName;
+          if (st) st.textContent = 'Menyimpan...';
+          try {
+            const payload = Object.assign({}, item, { Creator_Nama: picName, PIC_Nama: picName });
+            const token = (typeof AppState !== 'undefined' && AppState.token) ? AppState.token : '';
+            await fetch(GAS_WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'saveTrialReport', token: token, payload: payload }) });
+            if (st) { st.textContent = 'Tersimpan'; setTimeout(function() { st.textContent = ''; }, 2500); }
+          } catch (err) {
+            if (st) st.textContent = 'Gagal menyimpan';
+          }
+        };
+        break;
+      }
     }
-  } catch (err) {
-    if (statusEl) statusEl.textContent = 'Gagal menyimpan';
-  }
-}
+  };
+})();
