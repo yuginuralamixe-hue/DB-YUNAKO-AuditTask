@@ -1,4 +1,6 @@
-**/**
-!Code.gs
-!Setup.gs
-!appsscript.json
+.git/**
+index.html
+app.js
+sw.js
+manifest.json
+.gitignore
