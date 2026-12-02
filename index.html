@@ -786,7 +786,85 @@
         <div id="trial-report-document" class="bg-white rounded-2xl border border-brand-border p-5 md:p-8 space-y-6 shadow-xs"></div>
       </div>
 
-    </main>
+    
+    <section id="view-meeting-form" class="view-section hidden space-y-5 pb-24">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="navigateTo('meetings')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">&larr; Kembali</button>
+        <span class="text-xs font-semibold text-blue-900 bg-blue-50 px-3 py-1 rounded-full">Notulen &amp; MoM AI</span>
+      </div>
+      <form id="meeting-minute-form" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4 shadow-sm">
+        <input type="hidden" id="mom-id" />
+        <input type="hidden" id="mom-schedule-id" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Meeting *</label>
+            <select id="mom-kategori" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+              <option value="Internal Quality Meeting">Internal Quality Meeting</option>
+              <option value="Sharing Knowledge">Sharing Knowledge</option>
+              <option value="Online Meeting">Online Meeting</option>
+              <option value="Audit Briefing / Closing">Audit Briefing / Closing</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Judul / Topik Meeting *</label>
+            <input type="text" id="mom-judul" required placeholder="Contoh: Review Temuan Audit Internal" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal *</label>
+            <input type="date" id="mom-tanggal" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Waktu</label>
+            <input type="time" id="mom-waktu" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Media / Link Meeting</label>
+            <input type="text" id="mom-media-link" placeholder="Ruang Meeting / Link Zoom / GMeet" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Daftar Peserta</label>
+            <input type="text" id="mom-peserta" placeholder="Pisahkan dengan koma" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-600">Catatan Mentah / Poin Diskusi *</label>
+            <button type="button" id="btn-generate-mom-ai" onclick="handleGenerateMeetingDraftAI()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Generate Draft AI</button>
+          </div>
+          <textarea id="mom-catatan-mentah" rows="4" placeholder="Tulis poin diskusi mentah di sini lalu klik Generate Draft AI..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ringkasan Eksekutif</label>
+            <textarea id="mom-ringkasan" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Poin Pembahasan</label>
+            <textarea id="mom-poin" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Keputusan Rapat</label>
+            <textarea id="mom-keputusan" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-600">Action Items / Tindak Lanjut</label>
+              <button type="button" onclick="addMeetingActionItemRow()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">+ Tambah Action</button>
+            </div>
+            <div id="mom-action-list" class="space-y-2"></div>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+            <input type="checkbox" id="mom-auto-task" checked class="rounded" />
+            Otomatis buat Task saat status Published
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button type="button" onclick="saveMeetingMinute('Draft')" class="py-2.5 rounded-xl border border-blue-900 text-blue-900 text-xs font-bold">Simpan Draft</button>
+          <button type="button" onclick="saveMeetingMinute('Published')" class="py-2.5 rounded-xl bg-blue-900 text-white text-xs font-bold">Publish Notulen</button>
+        </div>
+      </form>
+    </section>
+</main>
 
     <!-- MOBILE BOTTOM NAVIGATION BAR (< 768px) -->
     <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 h-16 bg-white border-t border-brand-border z-30 grid grid-cols-5 px-1 no-print">
